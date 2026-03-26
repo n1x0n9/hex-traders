@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hex Traders</title>
+  <style>
+    :root{
+      --bg:#0f172a;
+      --panel:#111827;
+      --panel2:#1f2937;
+      --text:#f8fafc;
+      --muted:#cbd5e1;
+      --gold:#fbbf24;
+      --red:#ef4444;
+      --blue:#3b82f6;
+      --green:#22c55e;
+      --wood:#92400e;
+      --brick:#b91c1c;
+      --sheep:#84cc16;
+      --wheat:#facc15;
+      --ore:#9ca3af;
+      --desert:#d6a85a;
+    }
+    * { box-sizing: border-box; }
+    body{
+      margin:0;
+      font-family: Inter, system-ui, Arial, sans-serif;
+      background:linear-gradient(180deg,#020617,#0f172a 40%,#111827);
+      color:var(--text);
+    }
+    .wrap{
+      max-width:1280px;
+      margin:0 auto;
+      padding:18px;
+    }
+    h1{
+      margin:0 0 8px;
+      font-size:32px;
+      letter-spacing:.5px;
+    }
+    p.sub{
+      margin:0 0 16px;
+      color:var(--muted);
+    }
+    .grid{
+      display:grid;
+      grid-template-columns: 1.45fr .95fr;
+      gap:18px;
+    }
+    .panel{
+      background:rgba(17,24,39,.9);
+      border:1px solid rgba(255,255,255,.08);
+      border-radius:18px;
+      box-shadow:0 10px 30px rgba(0,0,0,.35);
+      overflow:hidden;
+    }
+    .panel h2{
+      margin:0;
+      padding:16px 18px;
+      font-size:18px;
+      background:rgba(255,255,255,.03);
+      border-bottom:1px solid rgba(255,255,255,.06);
+    }
+    .panel-body{ padding:16px 18px; }
+    .topbar{
+      display:flex;
+      gap:12px;
+      align-items:center;
+      justify-content:space-between;
+      flex-wrap:wrap;
+      margin-bottom:14px;
+    }
+    .btn{
+      border:none;
+      border-radius:12px;
+      padding:10px 14px;
+      font-weight:700;
+      cursor:pointer;
+      color:#111827;
+      background:var(--gold);
+    }
+    .btn.secondary{
+      color:white;
+      background:#334155;
+    }
+    .btn:disabled{
+      opacity:.55; cursor:not-allowed;
+    }
+    .pill{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      background:#1e293b;
+      border:1px solid rgba(255,255,255,.08);
+      padding:8px 12px;
+      border-radius:999px;
+      font-size:14px;
+    }
+    .legend{
+      display:grid;
+      grid-template-columns: repeat(3, minmax(0,1fr));
+      gap:8px;
+      margin-top:14px;
+    }
+    .legend div{
+      background:#0b1220;
+      border:1px solid rgba(255,255,255,.06);
+      border-radius:12px;
+      padding:8px 10px;
+      font-size:13px;
+      color:var(--muted);
+    }
+    .board-wrap{
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      padding:14px 10px 18px;
+      overflow:auto;
+    }
+    svg{
+      max-width:100%;
+      height:auto;
+      display:block;
+    }
+    .side-stack{
+      display:grid;
+      gap:18px;
+    }
+    .players{
+      display:grid;
+      gap:12px;
+    }
+    .player-card{
+      padding:14px;
+      border-radius:16px;
+      background:#0b1220;
+      border:1px solid rgba(255,255,255,.07);
+    }
+    .player-card.active{
+      outline:2px solid var(--gold);
+      background:#131c2e;
+    }
+    .player-top{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      margin-bottom:10px;
+    }
+    .badge{
+      padding:5px 10px;
+      border-radius:999px;
+      font-size:12px;
+      font-weight:800;
+      color:white;
+    }
+    .red{ background:var(--red); }
+    .blue{ background:var(--blue); }
+    .res-grid{
+      display:grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap:8px;
+    }
+    .res{
+      padding:8px 6px;
+      border-radius:12px;
+      text-align:center;
+      font-size:12px;
+      font-weight:700;
+      color:#111827;
+    }
+    .wood{ background:var(--wood); color:#fff; }
+    .brick{ background:var(--brick); color:#fff; }
+    .sheep{ background:var(--sheep); }
+    .wheat{ background:var(--wheat); }
+    .ore{ background:var(--ore); }
+    .actions{
+      display:grid;
+      gap:10px;
+    }
+    .actions .btn{
+      width:100%;
+    }
+    .shop-costs{
+      display:grid;
+      gap:8px;
+      font-size:14px;
+      color:var(--muted);
+    }
+    .log{
+      max-height:240px;
+      overflow:auto;
+      display:grid;
+      gap:8px;
+      font-size:14px;
+    }
+    .log div{
+      padding:10px 12px;
+      background:#0b1220;
+      border-radius:12px;
+      color:#dbeafe;
+      border:1px solid rgba(255,255,255,.05);
+    }
+    .footer-note{
+      margin-top:14px;
+      color:var(--muted);
+      font-size:13px;
+      line-height:1.45;
+    }
+    .small{
+      font-size:12px;
+      color:var(--muted);
+    }
+    .two-col{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:10px;
+    }
+    .status{
+      font-size:15px;
+      line-height:1.5;
+      color:#e2e8f0;
+    }
+    .highlight{
+      color:var(--gold);
+      font-weight:800;
+    }
+    @media (max-width: 980px){
+      .grid{ grid-template-columns:1fr; }
+    }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Hex Traders</h1>
+  <p class="sub">A fast, Catan-inspired browser prototype you can deploy in minutes. Roll, collect resources, build settlements and cities, and race to 8 victory points.</p>
+
+  <div class="topbar">
+    <div class="pill"><strong>Goal:</strong> First to <span class="highlight">8 VP</span></div>
+    <div class="pill"><strong>Turn:</strong> <span id="turnLabel">Player 1</span></div>
+    <div class="pill"><strong>Phase:</strong> <span id="phaseLabel">Roll</span></div>
+    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+      <button class="btn secondary" id="resetBtn">New Game</button>
+      <button class="btn" id="rollBtn">Roll Dice</button>
+      <button class="btn secondary" id="endTurnBtn">End Turn</button>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="panel">
+      <h2>Board</h2>
+      <div class="board-wrap">
+        <svg id="boardSvg" viewBox="0 0 900 720"></svg>
+      </div>
+    </div>
+
+    <div class="side-stack">
+      <div class="panel">
+        <h2>Players</h2>
+        <div class="panel-body players" id="playersWrap"></div>
+      </div>
+
+      <div class="panel">
+        <h2>Actions</h2>
+        <div class="panel-body">
+          <div class="actions">
+            <button class="btn" id="buildSettlementBtn">Build Settlement (1 wood, 1 brick, 1 sheep, 1 wheat)</button>
+            <button class="btn" id="buildCityBtn">Upgrade to City (2 wheat, 3 ore)</button>
+            <button class="btn" id="tradeBtn">Trade 4 of any one resource for 1 of your choice</button>
+          </div>
+          <div class="footer-note">
+            Click an <strong>empty white node</strong> to build a settlement after rolling. Click one of <strong>your settlements</strong> to upgrade it into a city.
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Status</h2>
+        <div class="panel-body">
+          <div class="status" id="statusText"></div>
+          <div class="legend">
+            <div>White node = open build spot</div>
+            <div>Colored node = owned settlement</div>
+            <div>Large colored node = city</div>
+            <div>Gray hex = desert</div>
+            <div>Roll a number to activate nearby hexes</div>
+            <div>Settlements get 1, cities get 2 resources</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Game Log</h2>
+        <div class="panel-body log" id="log"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const RESOURCES = ["wood", "brick", "sheep", "wheat", "ore"];
+const RESOURCE_COLORS = {
+  wood: getCss("--wood"),
+  brick: getCss("--brick"),
+  sheep: getCss("--sheep"),
+  wheat: getCss("--wheat"),
+  ore: getCss("--ore"),
+  desert: getCss("--desert"),
+};
+const PLAYER_COLORS = [getCss("--red"), getCss("--blue")];
+
+const game = {
+  currentPlayer: 0,
+  phase: "roll",
+  winner: null,
+  pendingAction: null,
+  tradeMode: false,
+  roll: null,
+  log: [],
+  players: [
+    makePlayer("Player 1", 0),
+    makePlayer("Player 2", 1),
+  ],
+  hexes: [],
+  nodes: [],
+};
+
+function getCss(name){
+  return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+}
+
+function makePlayer(name, idx){
+  return {
+    name,
+    color: PLAYER_COLORS[idx],
+    resources: { wood:2, brick:2, sheep:2, wheat:2, ore:2 },
+    vp: 0
+  };
+}
+
+function randShuffle(arr){
+  const a = [...arr];
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random() * (i+1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function initGame(){
+  game.currentPlayer = 0;
+  game.phase = "roll";
+  game.winner = null;
+  game.pendingAction = null;
+  game.tradeMode = false;
+  game.roll = null;
+  game.log = [];
+  game.players = [makePlayer("Player 1",0), makePlayer("Player 2",1)];
+  createBoardData();
+  autoPlaceStartingSettlements();
+  logMsg("New game started.");
+  renderAll();
+}
+
+function createBoardData(){
+  const size = 78;
+  const cx = 450, cy = 360;
+  const axial = [
+    [0,0],
+    [1,0],[1,-1],[0,-1],[-1,0],[-1,1],[0,1],
+    [2,-1],[2,0],[1,1],[0,2],[-1,2],[-2,1],[-2,0],[-1,-1],[0,-2],[1,-2],[2,-2]
+  ];
+
+  const resources = randShuffle([
+    "wood","wood","wood","wood",
+    "brick","brick","brick",
+    "sheep","sheep","sheep","sheep",
+    "wheat","wheat","wheat","wheat",
+    "ore","ore","ore",
+    "desert"
+  ]);
+
+  const numbers = randShuffle([2,3,3,4,4,5,5,6,6,8,8,9,9,10,10,11,11,12]);
+
+  game.hexes = axial.map((a, i) => {
+    const [q,r] = a;
+    const {x,y} = axialToPixel(q,r,size,cx,cy);
+    const resource = resources[i];
+    const number = resource === "desert" ? null : numbers.pop();
+    return { id:i, q, r, x, y, size, resource, number, nodes:[] };
+  });
+
+  const nodeMap = new Map();
+  const nodeList = [];
+  const round = (n) => Math.round(n * 10) / 10;
+
+  for(const hex of game.hexes){
+    const corners = hexCorners(hex.x, hex.y, size);
+    corners.forEach((pt, idx) => {
+      const key = `${round(pt.x)}_${round(pt.y)}`;
+      let nodeId;
+      if(nodeMap.has(key)){
+        nodeId = nodeMap.get(key);
+      }else{
+        nodeId = nodeList.length;
+        nodeMap.set(key, nodeId);
+        nodeList.push({
+          id: nodeId,
+          x: pt.x,
+          y: pt.y,
+          owner: null,
+          city: false,
+          hexIds: []
+        });
+      }
+      nodeList[nodeId].hexIds.push(hex.id);
+      hex.nodes.push(nodeId);
+    });
+  }
+
+  game.nodes = nodeList;
+}
+
+function autoPlaceStartingSettlements(){
+  // 2 each, spread out for instant gameplay
+  const picks = [0, 10, 20, 30];
+  picks.forEach((nodeId, idx) => {
+    const player = idx % 2;
+    const node = game.nodes[nodeId];
+    node.owner = player;
+    node.city = false;
+  });
+  recalcVP();
+}
+
+function axialToPixel(q,r,size,cx,cy){
+  return {
+    x: cx + size * Math.sqrt(3) * (q + r/2),
+    y: cy + size * 1.5 * r
+  };
+}
+
+function hexCorners(x,y,size){
+  const pts = [];
+  for(let i=0;i<6;i++){
+    const angle = Math.PI / 180 * (60*i - 30);
+    pts.push({
+      x: x + size * Math.cos(angle),
+      y: y + size * Math.sin(angle)
+    });
+  }
+  return pts;
+}
+
+function polygonString(points){
+  return points.map(p => `${p.x},${p.y}`).join(" ");
+}
+
+function renderBoard(){
+  const svg = document.getElementById("boardSvg");
+  svg.innerHTML = "";
+
+  game.hexes.forEach(hex => {
+    const poly = document.createElementNS("http://www.w3.org/2000/svg", "polygon");
+    poly.setAttribute("points", polygonString(hexCorners(hex.x, hex.y, hex.size - 2)));
+    poly.setAttribute("fill", RESOURCE_COLORS[hex.resource]);
+    poly.setAttribute("stroke", "rgba(255,255,255,.45)");
+    poly.setAttribute("stroke-width", "3");
+    svg.appendChild(poly);
+
+    const resText = document.createElementNS("http://www.w3.org/2000/svg", "text");
+    resText.setAttribute("x", hex.x);
+    resText.setAttribute("y", hex.y - 12);
+    resText.setAttribute("text-anchor", "middle");
+    resText.setAttribute("font-size", "16");
+    resText.setAttribute("font-weight", "800");
+    resText.setAttribute("fill", hex.resource === "desert" ? "#111827" : "#ffffff");
+    resText.textContent = titleCase(hex.resource);
+    svg.appendChild(resText);
+
+    const numCircle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+    numCircle.setAttribute("cx", hex.x);
+    numCircle.setAttribute("cy", hex.y + 16);
+    numCircle.setAttribute("r", "22");
+    numCircle.setAttribute("fill", "rgba(255,255,255,.9)");
+    numCircle.setAttribute("stroke", "#111827");
+    numCircle.setAttribute("stroke-width", "2");
+    svg.appendChild(numCircle);
+
+    const numText = document.createElementNS("http://www.w3.org/2000/svg", "text");
+    numText.setAttribute("x", hex.x);
+    numText.setAttribute("y", hex.y + 22);
+    numText.setAttribute("text-anchor", "middle");
+    numText.setAttribute("font-size", "22");
+    numText.setAttribute("font-weight", "900");
+    numText.setAttribute("fill", [6,8].includes(hex.number) ? "#b91c1c" : "#111827");
+    numText.textContent = hex.number ?? "★";
+    svg.appendChild(numText);
+  });
+
+  game.nodes.forEach(node => {
+    const c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+    c.setAttribute("cx", node.x);
+    c.setAttribute("cy", node.y);
+    c.setAttribute("r", node.city ? 13 : 9);
+    c.setAttribute("fill", node.owner === null ? "#ffffff" : game.players[node.owner].color);
+    c.setAttribute("stroke", node.owner === null ? "#111827" : "#f8fafc");
+    c.setAttribute("stroke-width", node.owner === null ? "2" : "3");
+    c.style.cursor = "pointer";
+    c.addEventListener("click", () => handleNodeClick(node.id));
+    svg.appendChild(c);
+  });
+}
+
+function renderPlayers(){
+  const wrap = document.getElementById("playersWrap");
+  wrap.innerHTML = "";
+  game.players.forEach((p, idx) => {
+    const card = document.createElement("div");
+    card.className = "player-card" + (idx === game.currentPlayer ? " active" : "");
+    card.innerHTML = `
+      <div class="player-top">
+        <strong>${p.name}</strong>
+        <span class="badge ${idx===0 ? 'red':'blue'}">${p.vp} VP</span>
+      </div>
+      <div class="res-grid">
+        <div class="res wood">Wood<br>${p.resources.wood}</div>
+        <div class="res brick">Brick<br>${p.resources.brick}</div>
+        <div class="res sheep">Sheep<br>${p.resources.sheep}</div>
+        <div class="res wheat">Wheat<br>${p.resources.wheat}</div>
+        <div class="res ore">Ore<br>${p.resources.ore}</div>
+      </div>
+    `;
+    wrap.appendChild(card);
+  });
+}
+
+function renderStatus(){
+  document.getElementById("turnLabel").textContent = game.players[game.currentPlayer].name;
+  document.getElementById("phaseLabel").textContent = titleCase(game.phase);
+  const base = game.winner !== null
+    ? `<span class="highlight">${game.players[game.winner].name} wins!</span> Start a new game to play again.`
+    : `Current player: <span class="highlight">${game.players[game.currentPlayer].name}</span>. ` +
+      (game.phase === "roll"
+        ? "Roll the dice to collect resources."
+        : "You can build, trade once, then end your turn.");
+  const extra = game.roll ? ` Last roll: <span class="highlight">${game.roll}</span>.` : "";
+  const action = game.pendingAction ? ` Pending action: <span class="highlight">${game.pendingAction}</span>.` : "";
+  document.getElementById("statusText").innerHTML = base + extra + action;
+}
+
+function renderLog(){
+  const log = document.getElementById("log");
+  log.innerHTML = "";
+  [...game.log].reverse().forEach(msg => {
+    const d = document.createElement("div");
+    d.textContent = msg;
+    log.appendChild(d);
+  });
+}
+
+function renderButtons(){
+  const disabled = game.winner !== null;
+  document.getElementById("rollBtn").disabled = disabled || game.phase !== "roll";
+  document.getElementById("endTurnBtn").disabled = disabled || game.phase !== "build";
+  document.getElementById("buildSettlementBtn").disabled = disabled || game.phase !== "build";
+  document.getElementById("buildCityBtn").disabled = disabled || game.phase !== "build";
+  document.getElementById("tradeBtn").disabled = disabled || game.phase !== "build";
+}
+
+function renderAll(){
+  renderBoard();
+  renderPlayers();
+  renderStatus();
+  renderLog();
+  renderButtons();
+}
+
+function titleCase(s){
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
+
+function logMsg(msg){
+  game.log.push(msg);
+  if(game.log.length > 40) game.log.shift();
+}
+
+function currentPlayer(){
+  return game.players[game.currentPlayer];
+}
+
+function rollDice(){
+  if(game.phase !== "roll" || game.winner !== null) return;
+  const roll = 1 + Math.floor(Math.random()*6) + 1 + Math.floor(Math.random()*6);
+  game.roll = roll;
+  distributeResources(roll);
+  game.phase = "build";
+  logMsg(`${currentPlayer().name} rolled ${roll}.`);
+  renderAll();
+}
+
+function distributeResources(roll){
+  if(roll === 7){
+    logMsg("7 rolled. No robber in this fast version, so nothing happens.");
+    return;
+  }
+  const gains = [[], []];
+
+  game.hexes.forEach(hex => {
+    if(hex.number !== roll) return;
+    hex.nodes.forEach(nodeId => {
+      const node = game.nodes[nodeId];
+      if(node.owner === null) return;
+      if(hex.resource === "desert") return;
+      const amount = node.city ? 2 : 1;
+      game.players[node.owner].resources[hex.resource] += amount;
+      gains[node.owner].push(`${amount} ${hex.resource}`);
+    });
+  });
+
+  gains.forEach((arr, idx) => {
+    if(arr.length){
+      logMsg(`${game.players[idx].name} gained ${arr.join(", ")}.`);
+    }
+  });
+}
+
+function hasResources(player, cost){
+  return Object.entries(cost).every(([k,v]) => player.resources[k] >= v);
+}
+
+function spendResources(player, cost){
+  Object.entries(cost).forEach(([k,v]) => player.resources[k] -= v);
+}
+
+function handleNodeClick(nodeId){
+  if(game.winner !== null) return;
+  const node = game.nodes[nodeId];
+  const playerIndex = game.currentPlayer;
+  const player = currentPlayer();
+
+  if(game.pendingAction === "settlement"){
+    const cost = { wood:1, brick:1, sheep:1, wheat:1 };
+    if(!hasResources(player, cost)){
+      logMsg(`${player.name} does not have enough resources for a settlement.`);
+      game.pendingAction = null;
+      renderAll();
+      return;
+    }
+    if(node.owner !== null){
+      logMsg("That spot is already taken.");
+      return;
+    }
+    if(!isValidSettlementSpot(nodeId)){
+      logMsg("Too close to another settlement/city. Pick a different node.");
+      return;
+    }
+    node.owner = playerIndex;
+    node.city = false;
+    spendResources(player, cost);
+    recalcVP();
+    logMsg(`${player.name} built a settlement.`);
+    game.pendingAction = null;
+    checkWin();
+    renderAll();
+    return;
+  }
+
+  if(game.pendingAction === "city"){
+    const cost = { wheat:2, ore:3 };
+    if(!hasResources(player, cost)){
+      logMsg(`${player.name} does not have enough resources for a city.`);
+      game.pendingAction = null;
+      renderAll();
+      return;
+    }
+    if(node.owner !== playerIndex || node.city){
+      logMsg("Click one of your own settlements to upgrade it.");
+      return;
+    }
+    node.city = true;
+    spendResources(player, cost);
+    recalcVP();
+    logMsg(`${player.name} upgraded a settlement to a city.`);
+    game.pendingAction = null;
+    checkWin();
+    renderAll();
+  }
+}
+
+function nodeNeighbors(nodeId){
+  // neighboring nodes are within small distance
+  const origin = game.nodes[nodeId];
+  return game.nodes
+    .filter(n => n.id !== nodeId)
+    .filter(n => Math.hypot(n.x - origin.x, n.y - origin.y) < 96)
+    .map(n => n.id);
+}
+
+function isValidSettlementSpot(nodeId){
+  const node = game.nodes[nodeId];
+  if(node.owner !== null) return false;
+  return !nodeNeighbors(nodeId).some(id => game.nodes[id].owner !== null);
+}
+
+function recalcVP(){
+  game.players.forEach(p => p.vp = 0);
+  game.nodes.forEach(node => {
+    if(node.owner !== null){
+      game.players[node.owner].vp += node.city ? 2 : 1;
+    }
+  });
+}
+
+function checkWin(){
+  const winner = game.players.findIndex(p => p.vp >= 8);
+  if(winner !== -1){
+    game.winner = winner;
+    logMsg(`${game.players[winner].name} reached 8 VP and wins!`);
+  }
+}
+
+function endTurn(){
+  if(game.phase !== "build" || game.winner !== null) return;
+  game.pendingAction = null;
+  game.tradeMode = false;
+  game.currentPlayer = (game.currentPlayer + 1) % game.players.length;
+  game.phase = "roll";
+  game.roll = null;
+  logMsg(`${currentPlayer().name}'s turn started.`);
+  renderAll();
+}
+
+function startBuildSettlement(){
+  if(game.phase !== "build" || game.winner !== null) return;
+  game.pendingAction = "settlement";
+  logMsg("Click an empty node to build a settlement.");
+  renderAll();
+}
+
+function startBuildCity(){
+  if(game.phase !== "build" || game.winner !== null) return;
+  game.pendingAction = "city";
+  logMsg("Click one of your settlements to upgrade it.");
+  renderAll();
+}
+
+function tradePrompt(){
+  if(game.phase !== "build" || game.winner !== null) return;
+  const p = currentPlayer();
+  const give = prompt("Trade 4:1. Type the resource you want to give away: wood, brick, sheep, wheat, ore");
+  if(!give || !RESOURCES.includes(give)) return;
+  if(p.resources[give] < 4){
+    logMsg(`${p.name} does not have 4 ${give} to trade.`);
+    renderAll();
+    return;
+  }
+  const get = prompt("Type the resource you want to receive: wood, brick, sheep, wheat, ore");
+  if(!get || !RESOURCES.includes(get)) return;
+  p.resources[give] -= 4;
+  p.resources[get] += 1;
+  logMsg(`${p.name} traded 4 ${give} for 1 ${get}.`);
+  renderAll();
+}
+
+document.getElementById("rollBtn").addEventListener("click", rollDice);
+document.getElementById("endTurnBtn").addEventListener("click", endTurn);
+document.getElementById("buildSettlementBtn").addEventListener("click", startBuildSettlement);
+document.getElementById("buildCityBtn").addEventListener("click", startBuildCity);
+document.getElementById("tradeBtn").addEventListener("click", tradePrompt);
+document.getElementById("resetBtn").addEventListener("click", initGame);
+
+initGame();
+</script>
+</body>
+</html>
